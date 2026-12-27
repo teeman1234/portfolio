@@ -3,13 +3,13 @@ import { Link, useNavigate } from "react-router-dom";
 
 // Edit this list to add experiences or change their routes and descriptions.
 const demos = [
-  { title: "Good Form", category: "Commerce", description: "Everyday pieces, chosen with care.", to: "/demos/ecommerce", art: "commerce" },
-  { title: "Copperline Home Services", category: "Phoenix service", description: "A clear next step when a home needs attention.", to: "/demos/local-service", art: "service" },
-  { title: "Copperline", category: "Glass house", description: "Desert modernism, shaped by light and material.", to: "/demos/copperline", art: "house" },
-  { title: "Glass Prism", category: "Material study", description: "A crystal form with light moving through it.", to: "/demos/prism", art: "prism" },
-  { title: "Audio Equalizer", category: "Sound study", description: "Color and motion stirred by the sound around you.", to: "/demos/audio", art: "audio" },
-  { title: "Cyber Globe", category: "Spatial study", description: "A living map of routes and connections.", to: "/demos/globe", art: "globe" },
-  { title: "Nocturne Studio", category: "City drive", description: "Take the wheel through a sunlit city.", to: "/demos/nocturne", art: "nocturne" },
+  { title: "Good Form", category: "Commerce", description: "Everyday pieces, chosen with care.", to: "/demos/ecommerce", art: "commerce", preview: "/website-previews/commerce.jpg" },
+  { title: "Copperline Home Services", category: "Phoenix service", description: "A clear next step when a home needs attention.", to: "/demos/local-service", art: "service", preview: "/website-previews/service.jpg" },
+  { title: "Copperline", category: "Glass house", description: "Desert modernism, shaped by light and material.", to: "/demos/copperline", art: "house", preview: "/website-previews/house.jpg" },
+  { title: "Glass Prism", category: "Material study", description: "A crystal form with light moving through it.", to: "/demos/prism", art: "prism", preview: "/website-previews/prism.jpg" },
+  { title: "Audio Equalizer", category: "Sound study", description: "Color and motion stirred by the sound around you.", to: "/demos/audio", art: "audio", preview: "/website-previews/audio.jpg" },
+  { title: "Cyber Globe", category: "Spatial study", description: "A living map of routes and connections.", to: "/demos/globe", art: "globe", preview: "/website-previews/globe.jpg" },
+  { title: "Nocturne Studio", category: "City drive", description: "Take the wheel through a sunlit city.", to: "/demos/nocturne", art: "nocturne", preview: "/website-previews/nocturne.jpg" },
 ];
 
 function clamp(value) {
@@ -153,7 +153,7 @@ export default function DemoCarousel() {
                 aria-pressed={selected === index}
               >
                 <span className="demo-carousel-card-art" aria-hidden="true">
-                  <i /><i /><b />
+                  <img src={demo.preview} alt="" loading="eager" />
                 </span>
                 <span className="demo-carousel-card-copy">
                   <small>{demo.category}</small>
