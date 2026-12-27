@@ -1,0 +1,5 @@
+{
+  "livePreview.openPreviewTarget": "External Browser",
+  "debug.javascript.usePreview": false,
+  "simpleBrowser.focusLockIndicator.enabled": false
+}
