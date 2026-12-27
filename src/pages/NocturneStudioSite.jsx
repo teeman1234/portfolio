@@ -806,24 +806,23 @@ function MobileDriveControls({ controls }) {
   const press = (control, value) => (event) => {
     event.preventDefault();
     controls.current[control] = value;
-    event.currentTarget.setPointerCapture(event.pointerId);
+    if (event.currentTarget.setPointerCapture) {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
   };
   const release = (control) => () => {
     controls.current[control] = control === "touchSteer" ? 0 : false;
   };
+  const preventContextMenu = (event) => event.preventDefault();
 
   return (
-    <div className="nocturne-mobile-controls" role="group" aria-label="Touch driving controls">
-      <div className="nocturne-direction-pad" aria-label="Direction pad">
-        <button
-          className="nocturne-drive-control nocturne-direction-pad__up"
-          type="button"
-          aria-label="Drive forward"
-          onPointerDown={press("touchForward", true)}
-          onPointerUp={release("touchForward")}
-          onPointerCancel={release("touchForward")}
-          onLostPointerCapture={release("touchForward")}
-        >↑</button>
+    <div
+      className="nocturne-mobile-controls"
+      role="group"
+      aria-label="Touch driving controls"
+      onContextMenu={preventContextMenu}
+    >
+      <div className="nocturne-direction-pad" aria-label="Steering controls">
         <button
           className="nocturne-drive-control nocturne-direction-pad__left"
           type="button"
@@ -832,8 +831,8 @@ function MobileDriveControls({ controls }) {
           onPointerUp={release("touchSteer")}
           onPointerCancel={release("touchSteer")}
           onLostPointerCapture={release("touchSteer")}
+          onContextMenu={preventContextMenu}
         >←</button>
-        <span className="nocturne-direction-pad__center" aria-hidden="true" />
         <button
           className="nocturne-drive-control nocturne-direction-pad__right"
           type="button"
@@ -842,16 +841,34 @@ function MobileDriveControls({ controls }) {
           onPointerUp={release("touchSteer")}
           onPointerCancel={release("touchSteer")}
           onLostPointerCapture={release("touchSteer")}
+          onContextMenu={preventContextMenu}
         >→</button>
+      </div>
+      <div className="nocturne-pedal-bank" aria-label="Drive pedals">
         <button
-          className="nocturne-drive-control nocturne-direction-pad__down"
+          className="nocturne-pedal nocturne-pedal--reverse"
           type="button"
           aria-label="Reverse"
           onPointerDown={press("touchReverse", true)}
           onPointerUp={release("touchReverse")}
           onPointerCancel={release("touchReverse")}
           onLostPointerCapture={release("touchReverse")}
-        >↓</button>
+          onContextMenu={preventContextMenu}
+        >
+          <span>R</span>
+        </button>
+        <button
+          className="nocturne-pedal nocturne-pedal--gas"
+          type="button"
+          aria-label="Gas forward"
+          onPointerDown={press("touchForward", true)}
+          onPointerUp={release("touchForward")}
+          onPointerCancel={release("touchForward")}
+          onLostPointerCapture={release("touchForward")}
+          onContextMenu={preventContextMenu}
+        >
+          <span>GAS</span>
+        </button>
       </div>
     </div>
   );
