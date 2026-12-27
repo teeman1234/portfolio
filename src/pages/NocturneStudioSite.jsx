@@ -814,51 +814,45 @@ function MobileDriveControls({ controls }) {
 
   return (
     <div className="nocturne-mobile-controls" role="group" aria-label="Touch driving controls">
-      <button
-        className="nocturne-drive-control"
-        type="button"
-        aria-label="Steer left"
-        onPointerDown={press("touchSteer", -1)}
-        onPointerUp={release("touchSteer")}
-        onPointerCancel={release("touchSteer")}
-        onLostPointerCapture={release("touchSteer")}
-      >Left</button>
-      <button
-        className="nocturne-drive-control nocturne-drive-control--accelerate"
-        type="button"
-        aria-label="Drive forward"
-        onPointerDown={press("touchForward", true)}
-        onPointerUp={release("touchForward")}
-        onPointerCancel={release("touchForward")}
-        onLostPointerCapture={release("touchForward")}
-      >Drive</button>
-      <button
-        className="nocturne-drive-control"
-        type="button"
-        aria-label="Reverse"
-        onPointerDown={press("touchReverse", true)}
-        onPointerUp={release("touchReverse")}
-        onPointerCancel={release("touchReverse")}
-        onLostPointerCapture={release("touchReverse")}
-      >Reverse</button>
-      <button
-        className="nocturne-drive-control"
-        type="button"
-        aria-label="Steer right"
-        onPointerDown={press("touchSteer", 1)}
-        onPointerUp={release("touchSteer")}
-        onPointerCancel={release("touchSteer")}
-        onLostPointerCapture={release("touchSteer")}
-      >Right</button>
-      <button
-        className="nocturne-drive-control nocturne-drive-control--drift"
-        type="button"
-        aria-label="Handbrake drift"
-        onPointerDown={press("drift", true)}
-        onPointerUp={release("drift")}
-        onPointerCancel={release("drift")}
-        onLostPointerCapture={release("drift")}
-      >DRIFT</button>
+      <div className="nocturne-direction-pad" aria-label="Direction pad">
+        <button
+          className="nocturne-drive-control nocturne-direction-pad__up"
+          type="button"
+          aria-label="Drive forward"
+          onPointerDown={press("touchForward", true)}
+          onPointerUp={release("touchForward")}
+          onPointerCancel={release("touchForward")}
+          onLostPointerCapture={release("touchForward")}
+        >↑</button>
+        <button
+          className="nocturne-drive-control nocturne-direction-pad__left"
+          type="button"
+          aria-label="Steer left"
+          onPointerDown={press("touchSteer", -1)}
+          onPointerUp={release("touchSteer")}
+          onPointerCancel={release("touchSteer")}
+          onLostPointerCapture={release("touchSteer")}
+        >←</button>
+        <span className="nocturne-direction-pad__center" aria-hidden="true" />
+        <button
+          className="nocturne-drive-control nocturne-direction-pad__right"
+          type="button"
+          aria-label="Steer right"
+          onPointerDown={press("touchSteer", 1)}
+          onPointerUp={release("touchSteer")}
+          onPointerCancel={release("touchSteer")}
+          onLostPointerCapture={release("touchSteer")}
+        >→</button>
+        <button
+          className="nocturne-drive-control nocturne-direction-pad__down"
+          type="button"
+          aria-label="Reverse"
+          onPointerDown={press("touchReverse", true)}
+          onPointerUp={release("touchReverse")}
+          onPointerCancel={release("touchReverse")}
+          onLostPointerCapture={release("touchReverse")}
+        >↓</button>
+      </div>
     </div>
   );
 }
@@ -961,36 +955,38 @@ export default function NocturneStudioSite() {
   }, []);
 
   return (
-    <DemoStage
-      className="nocturne-demo"
-      title="City Drive"
-      description="Take the wheel through a sunlit Miami streetscape with a responsive chase camera."
-      controls={(
+    <>
+      <DemoStage
+        className="nocturne-demo"
+        title="City Drive"
+        description="Take the wheel through a sunlit Miami streetscape with a responsive chase camera."
+        controls={(
+          <>
+            <div className="nocturne-speed-readout" aria-live="polite">
+              <strong>{speedMph}</strong><span>mph</span>
+            </div>
+            <p className="nocturne-drive-hint">WASD or arrow keys to drive</p>
+            <button className="demo-control-button" type="button" onClick={() => { controls.current.resetCar = true; }}>
+              Reset car to street
+            </button>
+            <div className="demo-segmented-control" role="group" aria-label="Camera view">
+              <button type="button" className={!drone ? "is-selected" : ""} aria-pressed={!drone} onClick={() => setDrone(false)}>
+                Chase
+              </button>
+              <button type="button" className={drone ? "is-selected" : ""} aria-pressed={drone} onClick={() => setDrone(true)}>
+                Free orbit
+              </button>
+            </div>
+          </>
+        )}
+      >
         <>
-          <div className="nocturne-speed-readout" aria-live="polite">
-            <strong>{speedMph}</strong><span>mph</span>
-          </div>
-          <p className="nocturne-drive-hint">WASD or arrow keys to drive</p>
-          <button className="demo-control-button" type="button" onClick={() => { controls.current.resetCar = true; }}>
-            Reset car to street
-          </button>
-          <div className="demo-segmented-control" role="group" aria-label="Camera view">
-            <button type="button" className={!drone ? "is-selected" : ""} aria-pressed={!drone} onClick={() => setDrone(false)}>
-              Chase
-            </button>
-            <button type="button" className={drone ? "is-selected" : ""} aria-pressed={drone} onClick={() => setDrone(true)}>
-              Free orbit
-            </button>
-          </div>
-          <MobileDriveControls controls={controls} />
+          <StudioScene controls={controls} carRef={carRef} drone={drone} />
+          <CityLoading />
         </>
-      )}
-    >
-      <>
-        <StudioScene controls={controls} carRef={carRef} drone={drone} />
-        <CityLoading />
-      </>
-    </DemoStage>
+      </DemoStage>
+      <MobileDriveControls controls={controls} />
+    </>
   );
 }
 

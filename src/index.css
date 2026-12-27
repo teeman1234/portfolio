@@ -1389,9 +1389,57 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .nocturne-speedometer > span:first-child { font-size: 6px; }
   .nocturne-speedometer strong small { font-size: 7px; }
   .nocturne-speedometer .nocturne-bound-hint { font-size: 5px; }
-  .nocturne-mobile-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 7px; position: static; width: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; transform: none; }
-  .nocturne-drive-control { width: 100%; min-width: 0; height: 38px; border-radius: 12px; }
-  .nocturne-drive-control--drift { grid-column: 1 / -1; width: 100%; padding: 0 8px; }
+  .nocturne-mobile-controls {
+    position: fixed;
+    z-index: 30;
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: 12px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+    pointer-events: none;
+  }
+  .nocturne-direction-pad { pointer-events: auto; }
+  .nocturne-direction-pad {
+    width: 132px;
+    height: 132px;
+    display: grid;
+    grid-template-columns: repeat(3, 44px);
+    grid-template-rows: repeat(3, 44px);
+    gap: 0;
+  }
+  .nocturne-drive-control {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    padding: 0;
+    border: 1px solid rgba(255,255,255,.42);
+    border-radius: 14px;
+    background: rgba(2,6,23,.82);
+    box-shadow: 0 8px 20px rgba(15,23,42,.18);
+    backdrop-filter: blur(12px);
+    color: #fff;
+    font-size: 20px;
+  }
+  .nocturne-direction-pad__up { grid-column: 2; grid-row: 1; }
+  .nocturne-direction-pad__left { grid-column: 1; grid-row: 2; }
+  .nocturne-direction-pad__center {
+    grid-column: 2;
+    grid-row: 2;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(103,232,249,.08);
+  }
+  .nocturne-direction-pad__right { grid-column: 3; grid-row: 2; }
+  .nocturne-direction-pad__down { grid-column: 2; grid-row: 3; }
+  .nocturne-drive-control:active {
+    border-color: #67e8f9;
+    background: rgba(14,116,144,.92);
+    transform: scale(.94);
+  }
+  .nocturne-demo .immersive-demo-drawer { display: none; }
   .nocturne-loading { top: 72px; }
 }
 @media (max-width: 420px) {
@@ -2635,37 +2683,27 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .immersive-demo-caption { top: 22px; left: 18px; max-width: calc(100vw - 36px); }
   .immersive-demo-caption h1 { font-size: clamp(28px, 8vw, 40px); }
   .immersive-demo-caption p { max-width: 270px; margin-top: 8px; font-size: 12px; }
-  .immersive-demo-drawer {
-    right: 12px;
-    bottom: max(70px, calc(env(safe-area-inset-bottom) + 64px));
-    width: min(330px, calc(100vw - 24px));
-    max-height: min(47dvh, 375px);
-  }
+  .nocturne-demo .immersive-demo-drawer { display: none; }
   .demo-controls { gap: 11px; }
   .demo-switcher { min-height: 56px; padding-right: 10px; padding-left: 10px; }
   .demo-switcher a, .demo-switcher button { min-height: 36px; padding: 7px 8px; font-size: 9px; }
   .demo-switcher-panel { left: -2px; }
   .nocturne-mobile-controls {
-    position: static !important;
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px !important;
-    width: 100%;
-    padding: 0 !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-    box-shadow: none !important;
+    position: fixed !important;
+    z-index: 30;
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: 12px;
+    display: flex !important;
+    align-items: flex-end;
+    justify-content: flex-start;
+    gap: 12px;
+    width: auto !important;
     transform: none !important;
+    pointer-events: none;
   }
-  .nocturne-drive-control {
-    width: 100% !important;
-    height: 38px !important;
-    border: 1px solid rgba(255, 255, 255, .18) !important;
-    background: rgba(255, 255, 255, .07) !important;
-    color: #fff !important;
-  }
-  .nocturne-drive-control--drift { grid-column: 1 / -1; width: 100% !important; padding: 0 4px !important; }
+  .nocturne-direction-pad,
+  .nocturne-pedal-bank { pointer-events: auto; }
   .nocturne-speed-readout {
     display: flex;
     align-items: baseline;
