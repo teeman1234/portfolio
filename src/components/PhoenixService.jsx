@@ -95,7 +95,7 @@ function EstimateForm() {
           <button onClick={() => setFormState("idle")}>Try again <ArrowRight size={14} aria-hidden="true" /></button>
         </div>
       ) : (
-        <form className="estimate-form" name="copperline-estimate" method="POST" data-netlify="true" data-netlify-honeypot="estimate-honeypot" onSubmit={handleSubmit}>
+        <form className="estimate-form" name="copperline-estimate" method="POST" action="/" netlify data-netlify="true" data-netlify-honeypot="estimate-honeypot" onSubmit={handleSubmit}>
           <input type="hidden" name="form-name" value="copperline-estimate" />
           <input type="hidden" name="estimate-honeypot" value="" />
           <label>

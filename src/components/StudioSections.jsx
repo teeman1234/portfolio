@@ -240,6 +240,8 @@ export default function StudioSections() {
             className="agency-form"
             name="fieldwork-inquiry"
             method="POST"
+            action="/"
+            netlify
             data-netlify="true"
             data-netlify-honeypot="websiteHoneyPot"
             onSubmit={submitInquiry}
