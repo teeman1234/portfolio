@@ -95,29 +95,21 @@ export default function StudioSections() {
     if (inquiry.websiteHoneyPot) nextErrors.websiteHoneyPot = "Submission could not be verified.";
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
-    setSubmitStatus("loading");
-    const formData = new URLSearchParams({
-      "form-name": "fieldwork-inquiry",
-      name: inquiry.name,
-      email: inquiry.email,
-      company: inquiry.company,
-      projectType: inquiry.projectType,
-      budget: inquiry.budget,
-      website: inquiry.website,
-      description: inquiry.description,
-    });
-    try {
-      const response = await fetch("/", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: formData.toString(),
-      });
-      if (!response.ok) throw new Error("The inquiry could not be submitted.");
-      setSubmitStatus("success");
-      setInquiry(initialInquiry);
-    } catch {
-      setSubmitStatus("error");
-    }
+    const subject = `FIELDWORK project inquiry — ${inquiry.projectType}`;
+    const body = [
+      `Name: ${inquiry.name}`,
+      `Email: ${inquiry.email}`,
+      `Company: ${inquiry.company || "Not provided"}`,
+      `Project type: ${inquiry.projectType}`,
+      `Estimated budget: ${inquiry.budget || "To be discussed"}`,
+      `Website: ${inquiry.website || "Not provided"}`,
+      "",
+      "Project details:",
+      inquiry.description,
+    ].join("\n");
+    window.location.href = `mailto:teejay.abdallah03@outlook.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    setSubmitStatus("success");
+    setInquiry(initialInquiry);
   };
 
   return (
@@ -229,8 +221,8 @@ export default function StudioSections() {
         {submitStatus === "success" ? (
           <div className="agency-form-success" role="status">
             <Sparkles size={24} aria-hidden="true" />
-            <h3>Your inquiry has been sent.</h3>
-            <p>Thank you. FIELDWORK will review the details and follow up by email.</p>
+            <h3>Your email draft is ready.</h3>
+            <p>Review and send it in your email app. It will be addressed to teejay.abdallah03@outlook.com.</p>
             <button type="button" onClick={() => { setSubmitStatus("idle"); setInquiry(initialInquiry); }}>
               Start another inquiry
             </button>
@@ -240,14 +232,9 @@ export default function StudioSections() {
             className="agency-form"
             name="fieldwork-inquiry"
             method="POST"
-            action="/"
-            netlify
-            data-netlify="true"
-            data-netlify-honeypot="websiteHoneyPot"
             onSubmit={submitInquiry}
             noValidate
           >
-            <input type="hidden" name="form-name" value="fieldwork-inquiry" />
             <div className="agency-form__grid">
               <label>
                 <span>Name *</span>
@@ -307,11 +294,8 @@ export default function StudioSections() {
                 />
               </label>
             </div>
-            {submitStatus === "error" && (
-              <p className="agency-form__error" role="alert">The inquiry could not be sent. Please try again or email teejay.abdallah03@outlook.com.</p>
-            )}
-            <button className="agency-form__submit" type="submit" disabled={submitStatus === "loading"}>
-              {submitStatus === "loading" ? "Sending inquiry…" : "Send inquiry"}
+            <button className="agency-form__submit" type="submit">
+              Send inquiry
               <ArrowRight size={16} aria-hidden="true" />
             </button>
           </form>

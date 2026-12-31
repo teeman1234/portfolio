@@ -49,27 +49,23 @@ function EstimateForm() {
   const [formState, setFormState] = useState("idle");
   const [name, setName] = useState("");
 
-  async function handleSubmit(event) {
+  function handleSubmit(event) {
     event.preventDefault();
     const form = event.currentTarget;
     if (!form.reportValidity()) return;
     const submittedName = new FormData(form).get("name");
     setName(submittedName);
-    setFormState("loading");
-    try {
-      const formData = new URLSearchParams(new FormData(form));
-      formData.set("form-name", "copperline-estimate");
-      const response = await fetch("/", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: formData.toString(),
-      });
-      if (!response.ok) throw new Error("The estimate request could not be submitted.");
-      setFormState("sent");
-      form.reset();
-    } catch {
-      setFormState("error");
-    }
+    const formData = new FormData(form);
+    const subject = "Copperline estimate request";
+    const body = [
+      `Name: ${formData.get("name")}`,
+      `Phone: ${formData.get("phone")}`,
+      `Service: ${formData.get("service")}`,
+      `Timing: ${formData.get("timing")}`,
+    ].join("\n");
+    window.location.href = `mailto:teejay.abdallah03@outlook.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    setFormState("sent");
+    form.reset();
   }
 
   return (
@@ -85,7 +81,7 @@ function EstimateForm() {
         <div className="estimate-success" role="status">
           <span><Check size={18} aria-hidden="true" /></span>
           <h3>Thanks, {name}.</h3>
-          <p>Your estimate request has been sent. A member of the Copperline team can follow up with the next step.</p>
+          <p>Your estimate email draft is ready. Review and send it to teejay.abdallah03@outlook.com.</p>
           <button onClick={() => setFormState("idle")}>Send another request <ArrowRight size={14} aria-hidden="true" /></button>
         </div>
       ) : formState === "error" ? (
@@ -95,9 +91,7 @@ function EstimateForm() {
           <button onClick={() => setFormState("idle")}>Try again <ArrowRight size={14} aria-hidden="true" /></button>
         </div>
       ) : (
-        <form className="estimate-form" name="copperline-estimate" method="POST" action="/" netlify data-netlify="true" data-netlify-honeypot="estimate-honeypot" onSubmit={handleSubmit}>
-          <input type="hidden" name="form-name" value="copperline-estimate" />
-          <input type="hidden" name="estimate-honeypot" value="" />
+        <form className="estimate-form" name="copperline-estimate" method="POST" onSubmit={handleSubmit}>
           <label>
             <span>Your name</span>
             <input name="name" type="text" autoComplete="name" required minLength="2" />
