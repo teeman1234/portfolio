@@ -17,17 +17,73 @@ export default function App() {
   const isDemo = pathname.startsWith("/demos/");
 
   useEffect(() => {
-    const titles = {
-      "/": "Fieldwork — Independent Design & Development",
-      "/demos/ecommerce": "Good Form Studio — Everyday Pieces, Considered",
-      "/demos/local-service": "Copperline Home Services — Phoenix",
-      "/demos/prism": "Glass Prism — Interactive Material Study",
-      "/demos/audio": "Audio Equalizer — Generative Sound Sculpture",
-      "/demos/globe": "Cyber Globe — Global Network Study",
-      "/demos/copperline": "Copperline — A Glass House in the Desert",
-      "/demos/nocturne": "Nocturne Studio — Digital Flagship Experiences",
+    const metadata = {
+      "/": {
+        title: "Fieldwork — Independent Design & Development",
+        description: "Premium website design, e-commerce, 3D development, and interactive digital experiences.",
+      },
+      "/demos/ecommerce": {
+        title: "Good Form Studio — Everyday Pieces, Considered",
+        description: "An editorial e-commerce storefront concept by FIELDWORK.",
+      },
+      "/demos/local-service": {
+        title: "Copperline Home Services — Phoenix",
+        description: "A trust-led Phoenix home-services lead-generation concept.",
+      },
+      "/demos/prism": {
+        title: "Glass Prism — Interactive Material Study",
+        description: "An interactive glass prism and crystal-galaxy material study.",
+      },
+      "/demos/audio": {
+        title: "Audio Equalizer — Generative Sound Sculpture",
+        description: "An audio-responsive fluid sculpture with opt-in microphone input.",
+      },
+      "/demos/globe": {
+        title: "Cyber Globe — Global Network Study",
+        description: "An interactive 3D globe for exploring countries and connections.",
+      },
+      "/demos/copperline": {
+        title: "Copperline — A Glass House in the Desert",
+        description: "A scroll-based 3D glass-house architectural experience.",
+      },
+      "/demos/nocturne": {
+        title: "Nocturne Studio — Digital Flagship Experiences",
+        description: "An interactive 3D Miami city-driving experience.",
+      },
     };
-    document.title = titles[pathname] ?? titles["/"];
+    const pageMetadata = metadata[pathname] ?? metadata["/"];
+    document.title = pageMetadata.title;
+    let description = document.querySelector('meta[name="description"]');
+    if (!description) {
+      description = document.createElement("meta");
+      description.setAttribute("name", "description");
+      document.head.appendChild(description);
+    }
+    description.setAttribute("content", pageMetadata.description);
+
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement("link");
+      canonical.setAttribute("rel", "canonical");
+      document.head.appendChild(canonical);
+    }
+    canonical.setAttribute("href", `https://portfolio-nckt.netlify.app${pathname}`);
+
+    let ogTitle = document.querySelector('meta[property="og:title"]');
+    if (!ogTitle) {
+      ogTitle = document.createElement("meta");
+      ogTitle.setAttribute("property", "og:title");
+      document.head.appendChild(ogTitle);
+    }
+    ogTitle.setAttribute("content", pageMetadata.title);
+
+    let ogDescription = document.querySelector('meta[property="og:description"]');
+    if (!ogDescription) {
+      ogDescription = document.createElement("meta");
+      ogDescription.setAttribute("property", "og:description");
+      document.head.appendChild(ogDescription);
+    }
+    ogDescription.setAttribute("content", pageMetadata.description);
   }, [pathname]);
 
   return (

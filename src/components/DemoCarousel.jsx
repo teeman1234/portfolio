@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 // Edit this list to add experiences or change their routes and descriptions.
-const demos = [
+export const demos = [
   { title: "Good Form", category: "Commerce", description: "Everyday pieces, chosen with care.", to: "/demos/ecommerce", art: "commerce", preview: "/website-previews/commerce.jpg" },
   { title: "Copperline Home Services", category: "Phoenix service", description: "A clear next step when a home needs attention.", to: "/demos/local-service", art: "service", preview: "/website-previews/service.jpg" },
   { title: "Copperline", category: "Glass house", description: "Desert modernism, shaped by light and material.", to: "/demos/copperline", art: "house", preview: "/website-previews/house.jpg" },
@@ -118,22 +118,48 @@ export default function DemoCarousel() {
       behavior: reducedMotionRef.current ? "auto" : "smooth",
     });
   }
+  function scrollToContact() {
+    document.querySelector("#contact")?.scrollIntoView({ behavior: reducedMotionRef.current ? "auto" : "smooth" });
+  }
+  function selectCard(index) {
+    if (selectionTimerRef.current) window.clearTimeout(selectionTimerRef.current);
+    setSelected(index);
+  }
+  function moveCard(delta) {
+    const current = selectedRef.current ?? 0;
+    selectCard((current + delta + demos.length) % demos.length);
+  }
+  function handleCarouselKeyDown(event) {
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      moveCard(-1);
+    }
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      moveCard(1);
+    }
+  }
 
   return (
     <main className="demo-carousel-track" ref={trackRef}>
-      <section className="demo-carousel-stage" ref={stageRef}>
+      <section
+        className="demo-carousel-stage"
+        ref={stageRef}
+        tabIndex={0}
+        onKeyDown={handleCarouselKeyDown}
+        aria-label="FIELDWORK project carousel"
+      >
         <div className="demo-carousel-star" aria-hidden="true">
           <div className="demo-carousel-star-art" />
         </div>
         <div className="demo-carousel-vignette" aria-hidden="true" />
-        <header className="demo-carousel-header">
-          <Link to="/" className="demo-carousel-wordmark">FIELDWORK<span>.</span></Link>
-          <span>Independent digital experiences</span>
-        </header>
         <div className="demo-carousel-intro">
-          <p>Design, motion, and a little bit of wonder.</p>
-          <h1>The work<br />has <em>worlds.</em></h1>
-          <button type="button" onClick={scrollToCarousel}>Explore all websites</button>
+          <p>Independent digital design &amp; development.</p>
+          <h1>Digital experiences<br />built to <em>move forward.</em></h1>
+          <div className="demo-carousel-intro__actions">
+            <button type="button" onClick={scrollToCarousel}>Explore our work</button>
+            <button className="demo-carousel-intro__secondary" type="button" onClick={scrollToContact}>Start a project</button>
+          </div>
         </div>
         <div className="demo-carousel-orbit" aria-label="Interactive website carousel">
           <div className="demo-carousel-ring" ref={ringRef}>
@@ -167,7 +193,11 @@ export default function DemoCarousel() {
         </div>
         <div className="demo-carousel-caption">
           <span>Scroll to explore all websites</span>
-          <span>{hovered === null ? "Hover to pause · Select a website to visit" : demos[hovered].title}</span>
+          <div className="demo-carousel-caption__controls" aria-label="Carousel controls">
+            <button type="button" onClick={() => moveCard(-1)} aria-label="Previous project">←</button>
+            <span>{hovered === null ? (selected === null ? "Hover to pause · Select a project" : demos[selected].title) : demos[hovered].title}</span>
+            <button type="button" onClick={() => moveCard(1)} aria-label="Next project">→</button>
+          </div>
         </div>
       </section>
     </main>

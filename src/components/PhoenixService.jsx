@@ -77,11 +77,11 @@ function EstimateForm() {
         <form className="estimate-form" onSubmit={handleSubmit}>
           <label>
             <span>Your name</span>
-            <input name="name" type="text" autoComplete="name" placeholder="Jordan Lee" required minLength="2" />
+            <input name="name" type="text" autoComplete="name" required minLength="2" />
           </label>
           <label>
             <span>Phone number</span>
-            <input name="phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="6025550148" required pattern="\+?[0-9]{10,15}" title="Enter 10 to 15 digits, optionally beginning with +." />
+            <input name="phone" type="tel" autoComplete="tel" inputMode="tel" required pattern="\+?[0-9]{10,15}" title="Enter 10 to 15 digits, optionally beginning with +." />
           </label>
           <label>
             <span>What can we help with?</span>
