@@ -7,7 +7,7 @@ export default function Footer({ variant = "light" }) {
         FIELDWORK<span>®</span>
       </Link>
       <span className="footer-note">Independent by design. Intentional by default.</span>
-      <span>Project inquiries should be connected to a verified email or form service.</span>
+      <a href="mailto:teejay.abdallah03@outlook.com">teejay.abdallah03@outlook.com</a>
       <span className="footer-year">© 2026</span>
     </footer>
   );

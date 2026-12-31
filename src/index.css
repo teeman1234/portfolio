@@ -3178,6 +3178,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   cursor: pointer;
   transition: filter .18s ease, transform .18s ease;
 }
+.agency-form__submit:disabled,
+.estimate-submit:disabled {
+  cursor: wait;
+  opacity: .68;
+}
+.agency-form__error {
+  margin: 18px 0 0;
+  color: #fecaca;
+  font-size: 12px;
+  line-height: 1.6;
+}
 .agency-form__submit:hover,
 .agency-form-success button:hover { filter: brightness(1.05); transform: translateY(-2px); }
 .agency-form-success {

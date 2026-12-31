@@ -77,7 +77,7 @@ const initialInquiry = {
 export default function StudioSections() {
   const [inquiry, setInquiry] = useState(initialInquiry);
   const [errors, setErrors] = useState({});
-  const [submitted, setSubmitted] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState("idle");
 
   const updateInquiry = (event) => {
     const { name, value } = event.target;
@@ -85,7 +85,7 @@ export default function StudioSections() {
     setErrors((current) => ({ ...current, [name]: undefined }));
   };
 
-  const submitInquiry = (event) => {
+  const submitInquiry = async (event) => {
     event.preventDefault();
     const nextErrors = {};
     if (!inquiry.name.trim()) nextErrors.name = "Enter your name.";
@@ -95,7 +95,29 @@ export default function StudioSections() {
     if (inquiry.websiteHoneyPot) nextErrors.websiteHoneyPot = "Submission could not be verified.";
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
-    setSubmitted(true);
+    setSubmitStatus("loading");
+    const formData = new URLSearchParams({
+      "form-name": "fieldwork-inquiry",
+      name: inquiry.name,
+      email: inquiry.email,
+      company: inquiry.company,
+      projectType: inquiry.projectType,
+      budget: inquiry.budget,
+      website: inquiry.website,
+      description: inquiry.description,
+    });
+    try {
+      const response = await fetch("/", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: formData.toString(),
+      });
+      if (!response.ok) throw new Error("The inquiry could not be submitted.");
+      setSubmitStatus("success");
+      setInquiry(initialInquiry);
+    } catch {
+      setSubmitStatus("error");
+    }
   };
 
   return (
@@ -201,20 +223,29 @@ export default function StudioSections() {
           </div>
           <p>
             Tell us what you&apos;re building, what you&apos;re trying to achieve, and how we can help.
-            This demonstration form validates inquiries locally and is not connected to an email or delivery service.
+            Your inquiry will be sent to the FIELDWORK inbox.
           </p>
         </header>
-        {submitted ? (
+        {submitStatus === "success" ? (
           <div className="agency-form-success" role="status">
             <Sparkles size={24} aria-hidden="true" />
-            <h3>Your inquiry has been prepared.</h3>
-            <p>Connect this form to a secure email or backend service before using it to accept production inquiries.</p>
-            <button type="button" onClick={() => { setSubmitted(false); setInquiry(initialInquiry); }}>
+            <h3>Your inquiry has been sent.</h3>
+            <p>Thank you. FIELDWORK will review the details and follow up by email.</p>
+            <button type="button" onClick={() => { setSubmitStatus("idle"); setInquiry(initialInquiry); }}>
               Start another inquiry
             </button>
           </div>
         ) : (
-          <form className="agency-form" onSubmit={submitInquiry} noValidate>
+          <form
+            className="agency-form"
+            name="fieldwork-inquiry"
+            method="POST"
+            data-netlify="true"
+            data-netlify-honeypot="websiteHoneyPot"
+            onSubmit={submitInquiry}
+            noValidate
+          >
+            <input type="hidden" name="form-name" value="fieldwork-inquiry" />
             <div className="agency-form__grid">
               <label>
                 <span>Name *</span>
@@ -274,8 +305,11 @@ export default function StudioSections() {
                 />
               </label>
             </div>
-            <button className="agency-form__submit" type="submit">
-              Prepare inquiry
+            {submitStatus === "error" && (
+              <p className="agency-form__error" role="alert">The inquiry could not be sent. Please try again or email teejay.abdallah03@outlook.com.</p>
+            )}
+            <button className="agency-form__submit" type="submit" disabled={submitStatus === "loading"}>
+              {submitStatus === "loading" ? "Sending inquiry…" : "Send inquiry"}
               <ArrowRight size={16} aria-hidden="true" />
             </button>
           </form>

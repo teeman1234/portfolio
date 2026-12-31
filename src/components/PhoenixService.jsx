@@ -49,12 +49,27 @@ function EstimateForm() {
   const [formState, setFormState] = useState("idle");
   const [name, setName] = useState("");
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     const form = event.currentTarget;
     if (!form.reportValidity()) return;
-    setName(new FormData(form).get("name"));
-    setFormState("sent");
+    const submittedName = new FormData(form).get("name");
+    setName(submittedName);
+    setFormState("loading");
+    try {
+      const formData = new URLSearchParams(new FormData(form));
+      formData.set("form-name", "copperline-estimate");
+      const response = await fetch("/", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: formData.toString(),
+      });
+      if (!response.ok) throw new Error("The estimate request could not be submitted.");
+      setFormState("sent");
+      form.reset();
+    } catch {
+      setFormState("error");
+    }
   }
 
   return (
@@ -70,11 +85,19 @@ function EstimateForm() {
         <div className="estimate-success" role="status">
           <span><Check size={18} aria-hidden="true" /></span>
           <h3>Thanks, {name}.</h3>
-          <p>Your request is ready. This preview doesn&apos;t send personal information; connect a form service to receive live estimates.</p>
+          <p>Your estimate request has been sent. A member of the Copperline team can follow up with the next step.</p>
           <button onClick={() => setFormState("idle")}>Send another request <ArrowRight size={14} aria-hidden="true" /></button>
         </div>
+      ) : formState === "error" ? (
+        <div className="estimate-success" role="alert">
+          <h3>We couldn&apos;t send that request.</h3>
+          <p>Please try again, or call (602) 555-0148.</p>
+          <button onClick={() => setFormState("idle")}>Try again <ArrowRight size={14} aria-hidden="true" /></button>
+        </div>
       ) : (
-        <form className="estimate-form" onSubmit={handleSubmit}>
+        <form className="estimate-form" name="copperline-estimate" method="POST" data-netlify="true" data-netlify-honeypot="estimate-honeypot" onSubmit={handleSubmit}>
+          <input type="hidden" name="form-name" value="copperline-estimate" />
+          <input type="hidden" name="estimate-honeypot" value="" />
           <label>
             <span>Your name</span>
             <input name="name" type="text" autoComplete="name" required minLength="2" />
@@ -102,8 +125,8 @@ function EstimateForm() {
               <option>Planning ahead</option>
             </select>
           </label>
-          <button className="estimate-submit" type="submit">
-            Request my estimate <ArrowRight size={16} aria-hidden="true" />
+          <button className="estimate-submit" type="submit" disabled={formState === "loading"}>
+            {formState === "loading" ? "Sending…" : "Request my estimate"} <ArrowRight size={16} aria-hidden="true" />
           </button>
           <p className="estimate-privacy"><ShieldCheck size={13} aria-hidden="true" /> Your details stay private. No obligation.</p>
         </form>
